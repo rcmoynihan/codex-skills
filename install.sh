@@ -43,7 +43,7 @@ these keys yourself:
   multi_agent = true
 
   [agents]
-  max_depth = 3      # >= 2 required for skill -> lead -> worker nesting
+  max_depth = 5      # >= 2 required for skill -> lead -> worker nesting
   max_threads = 10
 
 WARN
@@ -57,7 +57,7 @@ else
     echo "multi_agent = true"
     echo
     echo "[agents]"
-    echo "max_depth = 3"
+    echo "max_depth = 5"
     echo "max_threads = 10"
     echo "$END"
   } >> "$CONFIG"

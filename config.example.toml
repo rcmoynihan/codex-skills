@@ -11,7 +11,7 @@ multi_agent = true
 
 [agents]
 # The orchestration skills nest one level deep (skill -> lead -> worker), so the
-# spawn depth must be at least 2. 3 leaves headroom.
-max_depth = 3
+# spawn depth must be at least 2. 5 leaves plenty of headroom.
+max_depth = 5
 # code-review, powerstorm, and swarm-code fan out a panel of workers in parallel.
 max_threads = 10
