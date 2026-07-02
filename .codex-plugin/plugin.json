@@ -1,0 +1,11 @@
+{
+  "name": "code-goblin-pro",
+  "version": "0.2.0",
+  "description": "Riley's personal collection of agent skills and resources.",
+  "author": {
+    "name": "Riley Moynihan",
+    "email": "riley.c.moynihan@gmail.com"
+  },
+  "repository": "https://github.com/rcmoynihan/codex-skills",
+  "skills": "./skills/"
+}

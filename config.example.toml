@@ -1,0 +1,17 @@
+# Recommended Codex settings for the code-goblin-pro skill/agent suite.
+# Merge these keys into ~/.codex/config.toml. `install.sh` applies them for you
+# (and skips this step if you already define [agents] or [features], to avoid
+# creating duplicate TOML tables).
+
+[features]
+# Multi-agent delegation tools (spawn_agent / wait_agent / close_agent). Current
+# Codex enables this by default; it is set explicitly so the orchestration skills
+# always have it available.
+multi_agent = true
+
+[agents]
+# The orchestration skills nest one level deep (skill -> lead -> worker), so the
+# spawn depth must be at least 2. 3 leaves headroom.
+max_depth = 3
+# code-review, powerstorm, and swarm-code fan out a panel of workers in parallel.
+max_threads = 10
