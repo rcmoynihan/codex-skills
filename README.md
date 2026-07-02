@@ -73,7 +73,9 @@ or the `/skills` menu).
 `powerstorm` ships a set of dedicated subagents under `agents/` (the `powerstorm-*` workers) that
 the skill spawns by name through its phases. `code-review` ships the `code-review-*` agents the same
 way: the skill spawns `code-review-lead`, which spawns the reviewer-persona workers as its own
-children. This nesting needs `agents.max_depth >= 2` (see `config.example.toml`).
+children. `swarm-code` nests one level deeper still — the skill spawns a phase lead, which spawns a
+sub-lead (a task-lead or the reused `code-review-lead`), which spawns the workers — so the suite needs
+`agents.max_depth >= 3` (see `config.example.toml`).
 
 ## Installing
 

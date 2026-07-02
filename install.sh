@@ -43,7 +43,7 @@ these keys yourself:
   multi_agent = true
 
   [agents]
-  max_depth = 5      # >= 2 required for skill -> lead -> worker nesting
+  max_depth = 5      # >= 3 required (swarm-code nests skill -> lead -> sub-lead -> worker)
   max_threads = 10
 
 WARN
