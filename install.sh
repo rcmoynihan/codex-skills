@@ -16,8 +16,33 @@ CONFIG="$CODEX_HOME/config.toml"
 BEGIN="# >>> code-goblin-pro (managed) >>>"
 END="# <<< code-goblin-pro (managed) <<<"
 
+managed_config_body() {
+  cat <<'CONFIG'
+# Recommended settings for the code-goblin-pro orchestration skills.
+[features]
+multi_agent = true
+
+[agents]
+max_depth = 5
+max_threads = 10
+CONFIG
+}
+
 echo "Installing code-goblin-pro agents into: $AGENTS_DST"
 mkdir -p "$AGENTS_DST"
+
+pruned=0
+for link in "$AGENTS_DST"/*.toml; do
+  [ -L "$link" ] || continue
+  target="$(readlink "$link")"
+  case "$target" in
+    "$AGENTS_SRC"/*)
+      [ -e "$target" ] && continue
+      rm -f "$link"
+      pruned=$((pruned + 1))
+      ;;
+  esac
+done
 
 count=0
 for f in "$AGENTS_SRC"/*.toml; do
@@ -25,13 +50,30 @@ for f in "$AGENTS_SRC"/*.toml; do
   ln -sf "$f" "$AGENTS_DST/$(basename "$f")"
   count=$((count + 1))
 done
+echo "Removed $pruned stale agent link(s)."
 echo "Linked $count agent file(s)."
 
 mkdir -p "$CODEX_HOME"
 touch "$CONFIG"
 
 if grep -qF "$BEGIN" "$CONFIG"; then
-  echo "Config already contains the managed block; leaving it as-is."
+  cp "$CONFIG" "$CONFIG.bak.$(date +%s)" 2>/dev/null || true
+  tmp_config="$(mktemp "$CONFIG.XXXXXX")"
+  tmp_body="$(mktemp "$CONFIG.body.XXXXXX")"
+  managed_config_body > "$tmp_body"
+  awk -v b="$BEGIN" -v e="$END" -v body="$tmp_body" '
+    $0==b {
+      print
+      while ((getline line < body) > 0) print line
+      close(body)
+      skip=1
+      next
+    }
+    skip && $0==e {skip=0; print; next}
+    !skip {print}
+  ' "$CONFIG" > "$tmp_config" && mv "$tmp_config" "$CONFIG"
+  rm -f "$tmp_body"
+  echo "Updated managed config block in $CONFIG."
 elif grep -Eq '^[[:space:]]*\[agents\]|^[[:space:]]*\[features\]' "$CONFIG"; then
   cat <<'WARN'
 
@@ -52,19 +94,11 @@ else
   {
     [ -s "$CONFIG" ] && echo
     echo "$BEGIN"
-    echo "# Recommended settings for the code-goblin-pro orchestration skills."
-    echo "[features]"
-    echo "multi_agent = true"
-    echo
-    echo "[agents]"
-    echo "max_depth = 5"
-    echo "max_threads = 10"
+    managed_config_body
     echo "$END"
   } >> "$CONFIG"
   echo "Appended recommended config to $CONFIG."
 fi
 
 echo
-echo "Agents installed. Install the skills with the plugin (see README):"
-echo "  codex plugin marketplace add rcmoynihan/codex-skills"
-echo "  # then install code-goblin-pro from the plugin browser"
+echo "Agents installed. Use ./update.sh --plugin-only to refresh the local plugin cache."

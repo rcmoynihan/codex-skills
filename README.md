@@ -23,6 +23,7 @@ reference/
   global-agent-rules.md
 config.example.toml    # recommended [agents]/[features] config
 install.sh             # link agents/*.toml into ~/.codex/agents/ + apply recommended config
+update.sh              # refresh local agent links and the Codex plugin cache
 uninstall.sh           # reverse install.sh
 ```
 
@@ -102,6 +103,40 @@ task-lead or the reused `code-review-lead`), which spawns the workers — so the
 
 Then verify by asking Codex to run the `hello-world` skill.
 
+## Updating a Local Install
+
+From a clone of this repo:
+
+```
+./update.sh
+```
+
+`update.sh` syncs the global subagent links, registers this checkout as the local marketplace when
+needed, writes a Codex cachebuster suffix into `.codex-plugin/plugin.json`, and reinstalls the
+plugin with `codex plugin add <plugin>@<marketplace>`. Start a new Codex thread after the command
+finishes so the refreshed skills and plugin metadata are loaded.
+
+Plugin refreshes update `.codex-plugin/plugin.json`; include that manifest with commits that publish
+skill or plugin metadata updates.
+
+For narrower updates:
+
+```
+./update.sh --agents-only
+./update.sh --plugin-only
+```
+
+The agent sync prunes stale symlinks that point into this checkout and links every current
+`agents/*.toml` file into `~/.codex/agents/`. Plugin refreshes use the marketplace name from
+`.agents/plugins/marketplace.json` and the plugin name from `.codex-plugin/plugin.json`.
+
+A Git-backed marketplace install uses Codex's marketplace refresh before reinstalling the plugin:
+
+```
+codex plugin marketplace upgrade code-goblin-pro
+codex plugin add code-goblin-pro@code-goblin-pro
+```
+
 ## Adding a skill
 
 Create `skills/<skill-name>/SKILL.md` with YAML frontmatter:
@@ -146,4 +181,4 @@ The agent's full instructions.
 `model` is not optional in practice: spawning a named subagent that omits it fails with
 `spawn_agent could not resolve the child model` under ChatGPT auth, so every shipped agent sets it.
 
-Re-run `./install.sh` to link it into `~/.codex/agents/`.
+Run `./update.sh --agents-only` to link it into `~/.codex/agents/`.

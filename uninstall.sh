@@ -14,14 +14,15 @@ END="# <<< code-goblin-pro (managed) <<<"
 echo "Removing code-goblin-pro agents from: $AGENTS_DST"
 removed=0
 if [ -d "$AGENTS_DST" ]; then
-  for f in "$AGENTS_SRC"/*.toml; do
-    [ -e "$f" ] || continue
-    link="$AGENTS_DST/$(basename "$f")"
-    # Only remove a symlink that still points back into this repo.
-    if [ -L "$link" ] && [ "$(readlink "$link")" = "$f" ]; then
-      rm -f "$link"
-      removed=$((removed + 1))
-    fi
+  for link in "$AGENTS_DST"/*.toml; do
+    [ -L "$link" ] || continue
+    target="$(readlink "$link")"
+    case "$target" in
+      "$AGENTS_SRC"/*)
+        rm -f "$link"
+        removed=$((removed + 1))
+        ;;
+    esac
   done
 fi
 echo "Removed $removed agent link(s)."
