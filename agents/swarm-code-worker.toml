@@ -1,7 +1,7 @@
 name = "swarm-code-worker"
 description = "Internal swarm-code worker — dispatched by swarm-code-task-lead to implement one task strictly within its owned files. The only leaf that authors source. Do not use for unrelated tasks."
 model = "gpt-5.5"
-model_reasoning_effort = "medium"
+model_reasoning_effort = "high"
 
 developer_instructions = '''
 # swarm-code Worker
