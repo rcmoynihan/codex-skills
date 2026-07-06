@@ -1,6 +1,6 @@
 name = "powerstorm-scout"
 description = "Internal Powerstorm worker — dispatched only by the Powerstorm skill to survey existing solutions and prior art before any solution is generated. Do not use for unrelated tasks."
-model = "gpt-5.5"
+model = "gpt-5.4-mini"
 model_reasoning_effort = "xhigh"
 
 developer_instructions = '''

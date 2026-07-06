@@ -1,6 +1,6 @@
 name = "swarm-code-review-and-refine-lead"
 description = "Internal swarm-code worker — dispatched by the swarm-code main thread to run Phase 3: stage the integrated diff, spawn code-review-lead in local scope, turn findings into scoped fix tasks, and re-review until clean or capped. Hands up paths and one-line summaries. Do not use for unrelated tasks."
-model = "gpt-5.5"
+model = "gpt-5.4-mini"
 model_reasoning_effort = "xhigh"
 
 developer_instructions = '''

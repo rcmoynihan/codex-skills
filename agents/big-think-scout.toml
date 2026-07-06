@@ -1,6 +1,6 @@
 name = "big-think-scout"
 description = "Internal big-think worker — dispatched ad-hoc by the big-think skill to ground one specific question against reality across the local tree, org-wide repos, deployed/live systems, third-party docs, and the web in a single pass, and to run the read-only discriminating probe at the Understanding Gate. Returns a sourced brief; writes no files. Do not use for unrelated tasks."
-model = "gpt-5.5"
+model = "gpt-5.4-mini"
 model_reasoning_effort = "high"
 sandbox_mode = "read-only"
 

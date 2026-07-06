@@ -1,6 +1,6 @@
 name = "grillmaster-scout"
 description = "Internal Grillmaster worker — dispatched by the agenda planner to ground the initial agenda, or ad-hoc by the grill (main thread or facilitator) to research, verify, or explore one specific question across local and org-wide codebases, deployed services, third-party docs, and the web. Returns a sourced brief; writes no state files. Do not use for unrelated tasks."
-model = "gpt-5.5"
+model = "gpt-5.4-mini"
 model_reasoning_effort = "high"
 sandbox_mode = "read-only"
 

@@ -1,6 +1,6 @@
 name = "swarm-code-task-lead"
 description = "Internal swarm-code worker — dispatched by swarm-code-delivery-lead (delivery) or swarm-code-review-and-refine-lead (fix tasks) to run one task's maker-checker loop and hand up a clean squashed branch plus a verdict. Do not use for unrelated tasks."
-model = "gpt-5.5"
+model = "gpt-5.4-mini"
 model_reasoning_effort = "xhigh"
 
 developer_instructions = '''

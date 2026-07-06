@@ -1,6 +1,6 @@
 name = "to-design-scout"
 description = "Internal to-design worker — dispatched ad-hoc by the to-design skill to ground one load-bearing design fact against reality (existing-system behavior, dependency guarantees, platform capabilities, established patterns). Returns a sourced brief; writes nothing. Do not use for unrelated tasks."
-model = "gpt-5.5"
+model = "gpt-5.4-mini"
 model_reasoning_effort = "high"
 sandbox_mode = "read-only"
 
