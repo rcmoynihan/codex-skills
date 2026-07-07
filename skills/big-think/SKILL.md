@@ -52,14 +52,14 @@ big-think runs in **one** posture, chosen at triage. The posture parameterizes e
 | Posture | Trigger | First-diamond target — the *locked understanding* | Defer instead to |
 |---|---|---|---|
 | **diagnose** | "why is this happening?" — an observed failure with an unknown cause (bug, regression, outage, perf cliff) | a **root cause** | a long interactive debugging dialogue → grillmaster |
-| **frame** | "I must invent an approach / I don't know how to even start / this seems intractable" | a **precise problem spec + tractability/crux analysis** | turning the chosen approach into a buildable spec → powerstorm |
+| **frame** | "I must invent an approach / I don't know how to even start / this seems intractable" | a **precise problem spec + tractability/crux analysis** | turning the chosen approach into a buildable spec |
 | **orient** | "I've been handed a problem in a domain I don't know" | a **validated mental model + operational map** of the domain | a cited report on the domain → deep-research |
 | **survey** | "how is this solved with current best-practice / SotA?" | a **bounded, decision-serving landscape** of approach families + fit criteria | a comprehensive cited report → deep-research |
 | **decide** | "I have several options; which is right?" (build-vs-buy, A/B/C, migrate-or-not) | a **validated decision frame** — real option set · weighted criteria · what actually differs | inventing the options — that is `frame`, not `decide` |
 
 One posture per run. If, mid-run, the real blocker turns out to be a *different* posture's understanding (you set out to `diagnose` but can't even map the domain), that is a **bounded loop-back** (Phase 0), not a planned pipeline — re-triage, run the prerequisite posture to its locked understanding, fold it in, and resume the original posture. A problem that obviously needs several postures up front is too big for one big-think run; surface that to the user rather than absorbing it.
 
-**Two boundaries to hold in the skill's own judgment.** `survey` produces a *bounded landscape in service of a decision* — if what the user wants is the cited *report* itself, or comprehensive citation coverage, decline and name deep-research. `frame` stops at a recommended approach and its rationale — if the user wants an implementation-ready spec to build from, that is powerstorm. big-think is for **understanding-risk, not planning-risk.**
+**Two boundaries to hold in the skill's own judgment.** `survey` produces a *bounded landscape in service of a decision* — if what the user wants is the cited *report* itself, or comprehensive citation coverage, decline and name deep-research. `frame` stops at a recommended approach and its rationale; an implementation-ready spec is outside big-think's scope. big-think is for **understanding-risk, not planning-risk.**
 
 ## The lens playbook
 
