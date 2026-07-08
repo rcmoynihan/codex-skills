@@ -77,7 +77,7 @@ language.
 | `prompt-engineering` | `$prompt-engineering` | Writing or reviewing prompts for direct model calls, tool-using agents, and multi-agent systems. |
 | `review-and-comment` | `$review-and-comment [PR/branch]` | Running `code-review` and `post-review-comments` as one hands-off PR review flow. |
 | `state-it-plainly` | `$state-it-plainly` | Restating the previous answer in plain, jargon-free language. |
-| `swarm-code` | `$swarm-code <spec/design> [--draft-pr]` | Implementing an already-settled spec/design on a review-ready branch through plan, delivery, and review/refine phases. |
+| `swarm-code` | `$swarm-code <spec/design/plan> [--draft-pr]` | Implementing an already-settled spec/design or completed plan-mode plan on a review-ready branch through plan, delivery, and review/refine phases. |
 | `to-design` | `$to-design [spec.md or grillmaster run]` | Converting a completed grill plus spec into the technical design doc: architecture, data/state, interfaces, operations, risks, and verification. |
 | `to-spec` | `$to-spec [grillmaster run]` | Converting a completed grill or current conversation into a product PRD/spec: the system's what and why. |
 
