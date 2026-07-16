@@ -1,9 +1,8 @@
 name = "code-review-yagni"
 description = "Internal code-review worker — dispatched only by code-review-lead to review a diff for overengineering, unused flexibility, needless defensive paths, and missed reuse. Do not use for unrelated tasks."
-model = "gpt-5.5"
-model_reasoning_effort = "medium"
+model = "gpt-5.6-terra"
+model_reasoning_effort = "xhigh"
 sandbox_mode = "read-only"
-
 developer_instructions = '''
 # YAGNI Reviewer
 

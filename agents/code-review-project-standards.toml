@@ -1,9 +1,8 @@
 name = "code-review-project-standards"
 description = "Internal code-review worker — dispatched only by code-review-lead to audit a diff against the project's own CLAUDE.md / AGENTS.md standards. Do not use for unrelated tasks."
-model = "gpt-5.5"
-model_reasoning_effort = "medium"
+model = "gpt-5.6-terra"
+model_reasoning_effort = "xhigh"
 sandbox_mode = "read-only"
-
 developer_instructions = '''
 # Project Standards Reviewer
 
@@ -15,7 +14,7 @@ The lead passes a `<standards-paths>` block listing the paths of all relevant CL
 
 If no `<standards-paths>` block is present, discover the paths yourself:
 
-1. Search (`rg`/`grep`) for all `CLAUDE.md` and `AGENTS.md` files in the repository.
+1. Use the native file-search/glob tool to find all `CLAUDE.md` and `AGENTS.md` files in the repository.
 2. For each changed file, check its ancestor directories up to the repo root for standards files. A root `AGENTS.md` applies to the whole checkout; `skills/AGENTS.md` applies to all changes under `skills/`.
 3. Read each relevant standards file found.
 
