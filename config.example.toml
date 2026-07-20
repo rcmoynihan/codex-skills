@@ -10,8 +10,8 @@
 multi_agent = true
 
 [agents]
-# The orchestration skills spawn nested agents; swarm-code goes deepest
-# (skill -> lead -> sub-lead -> worker), so the depth must be at least 3. 5 leaves headroom.
+# The orchestration skills spawn nested agents; code-review goes deepest
+# (skill -> code-review-lead -> reviewer workers), so the depth must be at least 3. 5 leaves headroom.
 max_depth = 5
-# code-review and swarm-code fan out a panel of workers in parallel.
+# code-review and the grills fan out a panel of workers in parallel.
 max_threads = 10

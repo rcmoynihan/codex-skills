@@ -34,12 +34,12 @@ marketplace file.
 ### Why skills and agents install differently
 
 A Codex plugin can bundle **skills** but not **subagents**. Skills come in through the plugin;
-the 29 worker subagents are TOML files that Codex loads from `~/.codex/agents/` (global) or a
+the 22 worker subagents are TOML files that Codex loads from `~/.codex/agents/` (global) or a
 project's `.codex/agents/` (project-scoped). `install.sh` links them into the global directory.
 
 ## Where skills write artifacts
 
-Skills that produce artifacts — review reports, PR response plans, grill / swarm-code
+Skills that produce artifacts — review reports, PR response plans, grill
 run state, specs, and design docs — write them to a single dedicated dir under the OS
 temp dir:
 
@@ -49,7 +49,7 @@ ${TMPDIR:-/tmp}/code-goblin-pro/
 
 `${TMPDIR:-/tmp}` is the base (honoring a per-user `$TMPDIR` on macOS, falling back to `/tmp`); the
 `code-goblin-pro/` subdir namespaces every skill's files in one place, keyed by run (e.g.
-`grill-<slug>/`, `swarm-code-<date>-<slug>/`, `pr-<ref>-review.md`). Any new skill that writes
+`grill-<slug>/`, `pr-<ref>-review.md`). Any new skill that writes
 scratch or deliverable files uses this dir. One deliberate exception: `survey-terrain` writes its
 terrain pack to `<repo>/.grill/terrain.md` (gitignored) — the pack must outlive tmp cleanup and be
 discoverable per repo.
@@ -83,24 +83,23 @@ language.
 | `spec-grill` | `$spec-grill <idea>` | Grilling the product side of an idea one question at a time — what it is, who it's for, what it must do — with a durable on-disk agenda; technical asides are parked for the design grill. |
 | `state-it-plainly` | `$state-it-plainly` | Restating the previous answer in plain, jargon-free language. |
 | `survey-terrain` | `$survey-terrain [repos/paths]` | Surveying an existing product/codebase/org into a durable terrain pack (`<repo>/.grill/terrain.md`) the grill chain consumes presence-based. |
-| `swarm-code` | `$swarm-code <spec/design/plan> [--draft-pr]` | Implementing an already-settled spec/design or completed plan-mode plan on a review-ready branch through plan, delivery, and review/refine phases. |
 | `to-design` | `$to-design [spec.md or grill run]` | Converting a completed design grill plus spec into the technical design doc: architecture, data/state, interfaces, operations, risks, and verification. |
 | `to-idea` | `$to-idea [grill run]` | Formalizing a completed opp-grill session into an idea brief: the problem frame with its evidence grades, the considered directions, and the commit verdict. |
 | `to-spec` | `$to-spec [grill run]` | Converting a completed spec grill or current conversation into a product PRD/spec: the system's what and why. |
 
 Explicit-only skills: `auto-resolve-pr-comments`, `design-grill`, `drive-claude-code`, `drive-codex`,
 `execute-pr-response-plan`, `handoff`, `learn-from-pr-comments`, `opp-grill`, `prior-art-check`,
-`spec-grill`, `state-it-plainly`, `survey-terrain`, `swarm-code`, `to-design`, `to-idea`, and
+`spec-grill`, `state-it-plainly`, `survey-terrain`, `to-design`, `to-idea`, and
 `to-spec`.
 
 ## Canonical Build Flow
 
-Use this flow when an idea needs to become code through the full skill suite. The core chain is
-**spec-grill → to-spec → design-grill → to-design → swarm-code**; the bracketed steps are optional
+Use this flow when an idea needs to become a technical design through the full skill suite. The core
+chain is **spec-grill → to-spec → design-grill → to-design**; the bracketed steps are optional
 on-ramps and gates:
 
 ```text
-[survey-terrain]  [opp-grill -> to-idea] ->  spec-grill -> to-spec -> [prior-art-check] -> design-grill -> to-design -> swarm-code
+[survey-terrain]  [opp-grill -> to-idea] ->  spec-grill -> to-spec -> [prior-art-check] -> design-grill -> to-design
 ```
 
 Each grill writes its run state under `${TMPDIR:-/tmp}/code-goblin-pro/grill-<slug>/`, and its
@@ -122,10 +121,6 @@ companion compiler writes the artifact into that same run dir.
 4. `$design-grill [spec/run]` grills the technical side of the compiled spec — architecture,
    data/state, interfaces, execution, ops — holding the spec as locked input. `$to-design` compiles
    the run into the technical design doc in the same `grill-<slug>/` run dir.
-5. `$swarm-code <spec/design path> [--draft-pr]` consumes the settled spec/design and implements it
-   on a `swarm/<slug>` branch. It never re-opens product or design decisions; if the input is
-   under-specified, it stops with an ambiguity register and routes the missing decision back to
-   `spec-grill` or `design-grill`.
 
 For PR feedback, use `$plan-pr-comment-responses` followed by `$execute-pr-response-plan`, or
 `$auto-resolve-pr-comments` for the hands-off version — which also runs `$learn-from-pr-comments` to
@@ -136,9 +131,8 @@ which spawns the reviewer-persona workers as its own children. The grills and ga
 `spec-grill`, `design-grill`, `prior-art-check`, `survey-terrain`) share the `grill-*` workers —
 `grill-planner`, `grill-facilitator`, `grill-tracer`, and `grill-scout` — for agenda planning,
 facilitation, run-tracing, and scouting (the lighter lanes use only the scout). `to-design` ships
-the `to-design-*` critics and scouts. `swarm-code` nests one level deeper still — the skill spawns a
-phase lead, which (in the review phase) spawns the reused `code-review-lead`, which spawns the
-reviewer workers — so the suite needs `agents.max_depth >= 3` (see `config.example.toml`).
+the `to-design-*` critics and scouts. Because `code-review` nests skill → `code-review-lead` →
+reviewer workers, the suite needs `agents.max_depth >= 3` (see `config.example.toml`).
 
 ## Installing
 
