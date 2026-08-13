@@ -137,11 +137,17 @@ Only after CI is green. For each `C#`, post its **drafted reply** in-thread:
 
 Then decide resolution by outcome:
 
-- **Resolve the thread** for settled outcomes — **implemented-as-planned**,
-  **implemented-alternate**, and **no-code** duplicates satisfied by their primary.
-- **Leave unresolved** (reply only) for **pushed-back**, **diverged**, **need-info**, and
-  **deferred** — the reviewer should see and engage. The reply explains the pushback / divergence /
-  follow-up.
+- **Resolve the thread** wherever the reply states a final position. That is nearly all of them —
+  **implemented-as-planned**, **implemented-alternate**, **no-code** duplicates satisfied by their
+  primary, **pushed-back** with evidence, **diverged** with the divergence explained, and **deferred**
+  with a tracked follow-up. A stated position is a settled thread; if the reviewer disagrees they
+  reopen it, which costs them one click.
+- **Leave unresolved** only when the thread is genuinely blocked on someone else doing something — an
+  entitlements ruling, another team's change, a fact only the reviewer holds. Being a pushback is not
+  by itself a reason to leave it open.
+
+A wall of open threads is not deference; it reads as work left undone. If you finish with more than
+one or two unresolved, check whether you actually took a position on each.
 
 Resolving a thread is **GraphQL-only** (REST can't resolve). Fetch thread node IDs, map each
 thread to a `C#` by its first comment's `databaseId`, then resolve the settled ones:
@@ -172,7 +178,9 @@ Return a concise summary to the user:
 - Every `C#` in the plan ends with a recorded outcome, a posted reply, and a resolve/leave-open
   decision consistent with that outcome — none skipped.
 - No scope creep: the pushed diff contains only what the plan called for (Step 5 enforces this).
-- Never resolve a pushed-back, diverged, need-info, or deferred thread.
+- Every reply states a position. None ends by asking the reviewer to decide, or offering to do work
+  the plan already settled — if the plan says implement, it is implemented before you reply.
+- Threads are resolved by default; leaving one open requires a named external blocker.
 - Never post replies or resolve threads while CI is red.
 - Replies are inline, in-thread. Never post a summary or "here's what I did" top-level comment;
   top-level is reserved for a genuine flagged cross-cutting concern (section 6), if any.

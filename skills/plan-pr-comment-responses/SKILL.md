@@ -87,10 +87,41 @@ reason).
 
 ### Step 4 — Decision per comment
 
-Choose one: **implement as requested** / **implement alternate approach** (explain tradeoffs) /
-**push back** (why current code is better, or request is out of scope / risky) / **need more info**
-(list what's missing and propose a default decision if no reply). If pushing back, propose a
-compromise when possible. If the reviewer asks a question, answer it and explain implications.
+**Default to implementing.** The reviewer read the code and formed a view. Treat their ask as correct
+unless you have a specific, checkable reason it is not. Every other decision is a departure you have to
+earn, and the bar rises the further you depart.
+
+Choose one:
+
+- **implement as requested** — the default. Take it.
+- **implement alternate approach** — you share the goal but have a better route. Explain the tradeoff
+  and implement it here.
+- **push back** — you have evidence the request is wrong, unnecessary, or harmful. State the evidence,
+  not a preference. A pushback with no measurement, no source citation and no repro behind it is
+  usually an unearned "no" — go implement instead.
+- **defer** — the fix is real but genuinely too large for this PR (see the scope test in Step 5).
+  Needs a tracked follow-up and a reason that survives someone asking "why not now?"
+- **need more info** — for facts you cannot obtain. Rarely correct; see below.
+
+If the reviewer asks a question, answer it and explain the implications.
+
+#### Be decisive — this is a requirement, not a style note
+
+You are the author's assistant, and the author wants comments *resolved*, not relayed onward. Two
+failure modes to avoid, both of which look like diligence and are not:
+
+1. **Asking the reviewer something you can answer yourself.** If the answer is discoverable — read the
+   code, run it, grep the callers, query the live system, read the dependency's source — go get it and
+   decide. "Should I do X or Y?" on a thread costs the reviewer a round trip to tell you something you
+   could have measured in five minutes.
+2. **Asking permission to do the obvious.** "Want me to fix this now, or file a follow-up?" is not a
+   question. It is the work, undone. If the fix is small and the reviewer asked for it, do it.
+
+**`need more info` is legitimate only when the missing fact is genuinely unobtainable by you** — a
+product or entitlements call, a decision owned by another team, a system you cannot reach. Even then,
+do not stop at the question: **state the decision you would make, take it, and name the assumption.** A
+reviewer can correct a stated position in one line. An open question gives them nothing to do but
+answer it, which is the round trip you were supposed to save them.
 
 ### Step 5 — Implementation plan
 
@@ -99,6 +130,20 @@ be **comment-by-comment**. For each change: exact files/functions to edit; what 
 rename; any new helpers/utilities; any code movement; complexity estimate (S/M/L) and sequencing
 constraints. Call out quick wins vs risky/architectural changes, places that may break existing
 behavior, and what *not* to change (avoid scope creep).
+
+**Follow-ups belong in this PR.** When a comment implies work beyond the immediate fix, the default is
+to do it now, here — not to file it and move on. Apply this test:
+
+- **Small enough to land now** — you can name every file it touches, it is mechanical or
+  well-understood, and the tests you are already running will verify it. Reaching outside the PR's
+  existing changed-file set is **not** by itself a reason to defer: a rename that touches five call
+  sites is still just a rename.
+- **Genuinely too large** — it re-architects something, changes a public contract or customer-visible
+  behavior, needs its own measurement or rollout, or reaches into another team's surface. These get a
+  tracked follow-up with a real description — never a bare TODO, and never a question to the reviewer
+  about whether they want it.
+
+If you catch yourself writing "I could do this in a follow-up if you'd like" — stop and do it.
 
 **Granularity requirement:** every review comment (every C# item, including duplicates) gets its
 **own dedicated TODO block**. Do not batch multiple comment IDs into one block, even when they
@@ -117,6 +162,15 @@ mitigate them.
 For every comment draft a reply that acknowledges the concern, states the planned action (or
 pushback) clearly, mentions follow-up commit(s) where applicable, and stays professional and
 concise. Link duplicate comments together.
+
+**Replies state positions; they do not hand the decision back.** A reply may explain, concede or
+disagree, but it must not end by returning the call to the reviewer. Strike every "let me know if
+you'd prefer…", "happy to change this if…", "should I…?", "say the word and I'll…", "leaving this open
+in case you…". Write what you did and why. If the reviewer disagrees, they will say so — that costs
+them one comment, where an open question costs a round trip.
+
+The single exception is a fact only they hold, and even then the reply leads with your decision and the
+assumption behind it, so the thread is actionable if they never reply at all.
 
 ### Step 8 — Adversarial review via Claude Code
 
@@ -223,5 +277,16 @@ inline per comment and posts this top-level note only when it is present.)
   every C#.
 - Do not hand-wave with "refactor" or "clean up" — specify what to do.
 - Prefer minimal, safe changes unless the feedback demands a larger redesign.
+- **Implementing is the default.** Departing from the reviewer's ask needs evidence, not preference.
+- **No reply ends in a question or an offer.** Every comment gets a decision, and the decision is
+  visible in the reply without the reviewer having to respond first.
+- **Small follow-ups land in this PR.** A deferral must name what makes it too large and carry a
+  tracked item — "want me to do this now?" is not a deferral, it is an unmade decision.
 - If tradeoffs exist, articulate them and choose one; do not leave decisions unresolved.
-- If uncertain due to missing context, state assumptions explicitly and propose the safest default.
+- If uncertain due to missing context, state assumptions explicitly, **take the decision your default
+  implies**, and record the assumption — do not park the comment on the reviewer.
+
+### Self-check before writing the file
+
+Re-read your drafted replies and count. If more than one or two end by asking the reviewer something,
+you have relayed the work rather than done it — go back to Step 4 and decide those yourself.
