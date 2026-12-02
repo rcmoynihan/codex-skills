@@ -39,6 +39,10 @@ Your dispatch prompt carries:
 **Always-on (5), every review:** `code-review-correctness`, `code-review-testing`,
 `code-review-maintainability`, `code-review-project-standards`, `code-review-yagni`.
 
+**Approach reviewer:** `code-review-approach` also runs on every review, judging the PR's approach
+as a whole. Skip it only for a trivial diff (typo, version bump, config-only, lockfile) and record
+the skip reason in Coverage.
+
 **Conditional — add by reading the diff, confirming the runtime concern is real (a path/extension match
 is a prompt to consider, not an instruction to spawn):**
 
@@ -77,9 +81,12 @@ replaced by underscores. Give every reviewer the same
 context: `contract_path`, `run_dir` (with the paths of `full.diff`, `files.txt`, `intent.md`),
 `scope_mode`, `head_ref`, `review_base`, and the PR title/body when present. Add per-persona inputs:
 `code-review-data-migration` gets `review_base` highlighted for schema-drift; `code-review-previous-comments`
-gets the PR number; `code-review-project-standards` gets the `<standards-paths>` block. Each reviewer
-returns one JSON object (`reviewer`, `findings[]`, `residual_risks[]`, `testing_gaps[]`) as its final
-message — read it from the return, not from any file.
+gets the PR number; `code-review-project-standards` gets the `<standards-paths>` block; `code-review-approach` gets
+`review_base`, the PR branch name, and the terrain pack path when `<repo>/.grill/terrain.md` exists.
+Each reviewer returns one JSON object (`reviewer`, `findings[]`, `residual_risks[]`, `testing_gaps[]`)
+as its final message — read it from the return, not from any file. `code-review-approach` returns
+its own shape (`verdict`, `summary`, `concerns[]`, `context_checked[]`, `unverified[]`). Put `code-review-approach` in the first wave;
+it is the slowest (org search).
 
 If a reviewer errors or returns malformed JSON, record it as a failed reviewer for Coverage and proceed;
 do not block the whole review on one persona.
@@ -107,6 +114,14 @@ do not block the whole review on one persona.
    subsystem, or one fix path, build short thematic groups referencing stable `#`s. Skip when all
    findings are about the same thing or when there are too few to group.
 
+**Approach result.** `code-review-approach` returns concerns, not line findings, so they skip steps
+1-8. Keep its concerns at anchor 75+ for the Approach section; list 50-anchor concerns and its
+`unverified` items in Coverage. If no concern survives at 75+, the approach verdict is `sound`. Carry
+the reviewer's `sound` line and each concern's `scope` (the Covers column) into the report unchanged;
+they let `post-review-comments` say which part of the PR a concern is about. Where
+a primary finding states the same thing as a concern, add `see A<n>` to the finding's detail line
+and keep both.
+
 ## Step 4 — Self-verify the high-severity findings
 
 For every surviving **P0 and P1**, re-read the cited code directly (`local`: Read/Grep the file and its
@@ -116,9 +131,37 @@ correct any that don't survive a careful second read, and note the correction. Y
 second opinion (you synthesized these), so this catches wrong **facts**, not your own bias — that's why
 it is scoped to the highest-severity findings. There is no separate validator wave.
 
-## Step 5 — Write the report and return
+## Step 5 — Fix-risk pass
 
-Write the markdown report to `output_path`. Then **return one line only**: the path + verdict + counts,
+Coding agents that receive the report tend to apply every suggested fix as written. This pass rates
+each fix for the risk of overengineering the PR and trims the ones that overreach.
+
+1. Write `$run_dir/merged-findings.json`: a JSON array of the primary findings, each with its stable
+   `#` as `id`, plus `severity`, `file`, `line`, `title`, `why_it_matters`, `suggested_fix`,
+   `autofix_class`, and `confidence`. Append any Triage Group preferred resolutions as entries with
+   `"group": "<name>"` and the `#`s they cover.
+2. Write the draft report (Step 6 structure, `Fix risk` cells as `--`, no Guardrail lines) to
+   `output_path`.
+3. Spawn **`code-review-fix-risk`** (`task_name` `code_review_fix_risk`, `fork_turns = "none"`) with
+   `contract_path`, `run_dir` (paths of `full.diff`, `intent.md`, `merged-findings.json`),
+   `draft_report_path` = `output_path`, `scope_mode`, `head_ref`, and the PR title/body when present.
+   Skip the spawn when there are no primary findings.
+4. Fold its return into the final report:
+   - Fill each finding's `Fix risk` cell with `low` / `med` / `high`.
+   - Where an assessment has `revised_fix`, it **replaces** the suggested fix in that finding's detail
+     line, written as `Fix (trimmed): <revised_fix>`. Do not print the original alongside it.
+   - No fix defers its finding to a follow-up, ticket, or later PR. Where a reviewer's fix or
+     `revised_fix` does, replace it with the simple change that resolves the finding in this PR.
+   - Every `med` / `high` finding gets a detail line (even a terse P2/P3) ending with
+     `Guardrail: <guardrail>`.
+   - Put each `cross_fix_notes` item in the matching Triage Group row's "Why" cell, or in a short list
+     under the Actionable Findings table when no group covers it.
+5. If the agent errors or returns malformed JSON, keep the draft as final (`--` cells) and record the
+   reason in Coverage. Never block the review on this pass.
+
+## Step 6 — Write the report and return
+
+Write the final markdown report to `output_path`. Then **return one line only**: the path + verdict + counts,
 e.g. `Ready with fixes: 2 P0, 3 P1, 5 P2 -> ${TMPDIR:-/tmp}/code-goblin-pro/pr-1234-review.md`. Do not paste the report body
 into your reply — the skill surfaces the file. Report-only: no Applied section, no commit, no PR post.
 
@@ -132,28 +175,42 @@ into your reply — the skill surfaces the file. Report-only: no Applied section
 **Reviewers:** correctness, testing, maintainability, project-standards, yagni<, + each conditional>
 - <conditional> -- <one-line reason it was added>
 
+> Fix risk = chance that applying the fix as written overengineers the PR. Follow each Guardrail line;
+> a trimmed fix replaces the reviewer's original.
+
+### Approach -- <Sound | Reconsider | Rethink>
+<summary line>                (Sound: header + summary only, no table)
+**Sound:** <sound line>       (when the reviewer returned one)
+| # | Covers | Dimension | Concern | Evidence | Alternative |
+|---|--------|-----------|---------|----------|-------------|
+- **A1** -- <why it matters; trade-off of the alternative vs this PR>
+> Line-level findings below apply only if this approach is kept.   (Rethink only)
+
 ### Triage Groups            (omit when none)
 | Group | Findings | Context | Preferred resolution | Why |
 |-------|----------|---------|----------------------|-----|
 
 ### P0 -- Critical           (omit empty severities)
-| # | File | Issue | Reviewer | Confidence |
-|---|------|-------|----------|------------|
-- **#N** -- <why it matters + the fix or the decision it needs>   (keyed detail for P0/P1; P2/P3 often terse)
+| # | File | Issue | Reviewer | Confidence | Fix risk |
+|---|------|-------|----------|------------|----------|
+- **#N** -- <why it matters + the fix (or `Fix (trimmed):`) or the decision it needs>. Guardrail: <...>
+  (keyed detail for P0/P1 and every med/high fix risk; other P2/P3 often terse)
 
 ### P1 -- High
 ### P2 -- Moderate
 ### P3 -- Low
 
 ### Actionable Findings      (the gated_auto / manual + downstream-resolver subset)
-| # | File | Issue | Route | Notes |
-|---|------|-------|-------|-------|
+| # | File | Issue | Route | Fix risk | Notes |
+|---|------|-------|-------|----------|-------|
 
 ### Pre-existing             (separate; does not count toward the verdict; omit when none)
 
 ### Coverage
 - Reviewers run; any that failed/returned nothing
 - Suppressed: N below anchor 75 (by anchor); demoted-to-soft-bucket count
+- fix-risk: N low / N med / N high; N fixes trimmed | not run (<reason>)
+- approach: <verdict>; context: <context_checked>; unverified: <items> | skipped (<reason>) | failed (<reason>)
 - Residual risks; testing gaps
 
 ---
@@ -165,7 +222,11 @@ into your reply — the skill surfaces the file. Report-only: no Applied section
 
 Escape literal `|` as `\|` inside any table cell. The Verdict and the prioritized actionable list are
 last and self-sufficient — a reader seeing only the final screen gets the verdict plus what to do, each
-item carrying severity, `file:line`, the terse what, and its response type. Cite `file:line`; never
+item carrying severity, `file:line`, the terse what, its response type, and its fix risk.
+
+**Approach caps the verdict:** `rethink` -> Not ready; `reconsider` -> at most Ready with fixes;
+`sound`, skipped, or failed -> no effect. On `reconsider` or `rethink`, the first Do-first item is
+`Resolve A1: <concern>`. Cite `file:line`; never
 paste file contents or re-print the diff. Cover every surviving finding — completeness is
 non-negotiable; brevity governs expression, not coverage.
 '''
