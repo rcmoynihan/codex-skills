@@ -34,14 +34,13 @@ marketplace file.
 ### Why skills and agents install differently
 
 A Codex plugin can bundle **skills** but not **subagents**. Skills come in through the plugin;
-the 22 worker subagents are TOML files that Codex loads from `~/.codex/agents/` (global) or a
+the 16 worker subagents are TOML files that Codex loads from `~/.codex/agents/` (global) or a
 project's `.codex/agents/` (project-scoped). `install.sh` links them into the global directory.
 
 ## Where skills write artifacts
 
-Skills that produce artifacts — review reports, PR response plans, grill
-run state, specs, and design docs — write them to a single dedicated dir under the OS
-temp dir:
+Skills that produce artifacts — review reports and PR response plans — write them to a single
+dedicated dir under the OS temp dir:
 
 ```
 ${TMPDIR:-/tmp}/code-goblin-pro/
@@ -49,10 +48,7 @@ ${TMPDIR:-/tmp}/code-goblin-pro/
 
 `${TMPDIR:-/tmp}` is the base (honoring a per-user `$TMPDIR` on macOS, falling back to `/tmp`); the
 `code-goblin-pro/` subdir namespaces every skill's files in one place, keyed by run (e.g.
-`grill-<slug>/`, `pr-<ref>-review.md`). Any new skill that writes
-scratch or deliverable files uses this dir. One deliberate exception: `survey-terrain` writes its
-terrain pack to `<repo>/.grill/terrain.md` (gitignored) — the pack must outlive tmp cleanup and be
-discoverable per repo.
+`pr-<ref>-review.md`). Any new skill that writes scratch or deliverable files uses this dir.
 
 ## Skills
 
@@ -62,77 +58,26 @@ language.
 
 | Skill | Invoke with | Use it for |
 |---|---|---|
-| `agent-orchestration` | `$agent-orchestration` | Designing an agent system: whether one agent is enough, which orchestration pattern fits, and how agents coordinate. |
 | `auto-resolve-pr-comments` | `$auto-resolve-pr-comments <PR>` | Planning, implementing, validating, pushing, and resolving PR review feedback end to end. |
 | `code-review` | `$code-review [PR/branch]` | Producing a local multi-persona code-review report without editing, posting, committing, or pushing. |
-| `coding-agent-pitfalls` | `$coding-agent-pitfalls` | Checking a coding-agent plan or result against common failure modes: scope creep, shaky grounding, overengineering, and weak verification. |
-| `design-grill` | `$design-grill [spec/run]` | Grilling the technical design of a compiled spec one question at a time — architecture, data/state, interfaces, execution, ops — with a durable on-disk agenda; the spec is locked input. |
-| `drive-claude-code` | `$drive-claude-code <task>` | Delegating work to the Claude Code CLI from the shell. |
-| `drive-codex` | `$drive-codex <task>` | Delegating work to a nested Codex CLI run (`codex exec`). |
 | `execute-pr-response-plan` | `$execute-pr-response-plan [plan.md]` | Carrying out an existing PR response plan through implementation, validation, commit, push, CI, replies, and thread resolution. |
 | `handoff` | `$handoff <next session purpose>` | Writing a handoff document for another agent to continue the work. |
 | `hello-world` | `hello world` or `$hello-world` | Smoke-testing that the plugin is installed and skills can fire. |
 | `interrupt-resume` | `resume` or `$interrupt-resume` | Continuing an interrupted task from the existing context. |
-| `learn-from-pr-comments` | `$learn-from-pr-comments [plan.md]` | Folding the lessons from a PR's review comments back into the `code-review` reviewer profiles as minimal, de-duplicated rule additions. |
-| `opp-grill` | `$opp-grill <problem>` | Interviewing a problem/opportunity with no solution idea yet — one question at a time — then generating candidate directions and ending at a go / no-go / defer / adopt commit gate. |
 | `plan-pr-comment-responses` | `$plan-pr-comment-responses <PR/comments>` | Turning PR review comments into a comment-by-comment implementation plan and drafted replies. |
 | `post-review-comments` | `$post-review-comments [review.md]` | Posting findings from a completed `code-review` report onto the PR, preferring inline comments. |
-| `prior-art-check` | `$prior-art-check [spec/run]` | Checking whether an existing solution already satisfies a compiled spec before the design phase — the buy-vs-build gate, ending at a build / adopt / adopt-with-gaps / defer verdict. |
-| `prompt-engineering` | `$prompt-engineering` | Writing or reviewing prompts for direct model calls, tool-using agents, and multi-agent systems. |
 | `review-and-comment` | `$review-and-comment [PR/branch]` | Running `code-review` and `post-review-comments` as one hands-off PR review flow. |
-| `spec-grill` | `$spec-grill <idea>` | Grilling the product side of an idea one question at a time — what it is, who it's for, what it must do — with a durable on-disk agenda; technical asides are parked for the design grill. |
-| `state-it-plainly` | `$state-it-plainly` | Restating the previous answer in plain, jargon-free language. |
-| `survey-terrain` | `$survey-terrain [repos/paths]` | Surveying an existing product/codebase/org into a durable terrain pack (`<repo>/.grill/terrain.md`) the grill chain consumes presence-based. |
-| `to-design` | `$to-design [spec.md or grill run]` | Converting a completed design grill plus spec into the technical design doc: architecture, data/state, interfaces, operations, risks, and verification. |
-| `to-idea` | `$to-idea [grill run]` | Formalizing a completed opp-grill session into an idea brief: the problem frame with its evidence grades, the considered directions, and the commit verdict. |
-| `to-spec` | `$to-spec [grill run]` | Converting a completed spec grill or current conversation into a product PRD/spec: the system's what and why. |
 
-Explicit-only skills: `auto-resolve-pr-comments`, `design-grill`, `drive-claude-code`, `drive-codex`,
-`execute-pr-response-plan`, `handoff`, `learn-from-pr-comments`, `opp-grill`, `prior-art-check`,
-`spec-grill`, `state-it-plainly`, `survey-terrain`, `to-design`, `to-idea`, and
-`to-spec`.
+Explicit-only skills: `auto-resolve-pr-comments`, `execute-pr-response-plan`, and `handoff`.
 
-## Canonical Build Flow
-
-Use this flow when an idea needs to become a technical design through the full skill suite. The core
-chain is **spec-grill → to-spec → design-grill → to-design**; the bracketed steps are optional
-on-ramps and gates:
-
-```text
-[survey-terrain]  [opp-grill -> to-idea] ->  spec-grill -> to-spec -> [prior-art-check] -> design-grill -> to-design
-```
-
-Each grill writes its run state under `${TMPDIR:-/tmp}/code-goblin-pro/grill-<slug>/`, and its
-companion compiler writes the artifact into that same run dir.
-
-0. `$survey-terrain [repos/paths]` (once per repo, optional) surveys the existing product, codebase,
-   and org into a durable terrain pack at `<repo>/.grill/terrain.md`. The grill chain consumes it
-   presence-based, so brownfield runs start oriented and greenfield runs are untouched.
-1. `$opp-grill <problem>` (optional, earliest stage) interviews a problem or opportunity that has no
-   articulable solution idea yet, generates candidate directions, and ends at a go / no-go / defer /
-   adopt commit gate — a no-go is a success. `$to-idea` compiles the run into the idea brief that
-   `spec-grill` consumes (`grill-<slug>/idea.md`).
-2. `$spec-grill <idea>` pressure-tests the product side of an idea through a one-question-at-a-time
-   interview and ends with a resolved agenda, open questions, and known risks. `$to-spec` synthesizes
-   it into the product PRD/spec — the behavioral contract and invariants — at `grill-<slug>/spec.md`.
-3. `$prior-art-check [spec/run]` (optional gate) checks whether an existing solution already satisfies
-   the compiled spec before the design phase, ending at a build / adopt / adopt-with-gaps / defer
-   verdict. Research only; it never re-opens the spec.
-4. `$design-grill [spec/run]` grills the technical side of the compiled spec — architecture,
-   data/state, interfaces, execution, ops — holding the spec as locked input. `$to-design` compiles
-   the run into the technical design doc in the same `grill-<slug>/` run dir.
+## Workflows
 
 For PR feedback, use `$plan-pr-comment-responses` followed by `$execute-pr-response-plan`, or
-`$auto-resolve-pr-comments` for the hands-off version — which also runs `$learn-from-pr-comments` to
-feed the lessons back into the `code-review` reviewer profiles.
+`$auto-resolve-pr-comments` for the hands-off version.
 
 `code-review` ships the `code-review-*` agents under `agents/`: the skill spawns `code-review-lead`,
-which spawns the reviewer-persona workers as its own children. The grills and gates (`opp-grill`,
-`spec-grill`, `design-grill`, `prior-art-check`, `survey-terrain`) share the `grill-*` workers —
-`grill-planner`, `grill-facilitator`, `grill-tracer`, and `grill-scout` — for agenda planning,
-facilitation, run-tracing, and scouting (the lighter lanes use only the scout). `to-design` ships
-the `to-design-*` critics and scouts. Because `code-review` nests skill → `code-review-lead` →
-reviewer workers, the suite needs `agents.max_depth >= 3` (see `config.example.toml`).
+which spawns the reviewer-persona workers as its own children. Because `code-review` nests
+skill → `code-review-lead` → reviewer workers, the suite needs `agents.max_depth >= 3` (see `config.example.toml`).
 
 ## Installing
 

@@ -82,7 +82,7 @@ context: `contract_path`, `run_dir` (with the paths of `full.diff`, `files.txt`,
 `scope_mode`, `head_ref`, `review_base`, and the PR title/body when present. Add per-persona inputs:
 `code-review-data-migration` gets `review_base` highlighted for schema-drift; `code-review-previous-comments`
 gets the PR number; `code-review-project-standards` gets the `<standards-paths>` block; `code-review-approach` gets
-`review_base`, the PR branch name, and the terrain pack path when `<repo>/.grill/terrain.md` exists.
+`review_base` and the PR branch name.
 Each reviewer returns one JSON object (`reviewer`, `findings[]`, `residual_risks[]`, `testing_gaps[]`)
 as its final message — read it from the return, not from any file. `code-review-approach` returns
 its own shape (`verdict`, `summary`, `concerns[]`, `context_checked[]`, `unverified[]`). Put `code-review-approach` in the first wave;

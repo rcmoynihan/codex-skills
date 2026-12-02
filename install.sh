@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install the code-goblin-pro Codex subagents and recommended config.
 #
-# Codex plugins can bundle skills but not subagents, so the 54 worker agents in
+# Codex plugins can bundle skills but not subagents, so the 16 worker agents in
 # ./agents/*.toml are symlinked into your Codex agents directory here. The skills
 # themselves install via the plugin (see README).
 #

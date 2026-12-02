@@ -30,10 +30,6 @@ user actually say, verified before you stop. **Do less, ask more.**
 - **Verify, then stop.** Run it — build, tests, the original repro — before saying "done" or
   "fixed." Re-read the full request and confirm every requirement is met, not just the easy ones.
 
-The full catalog of these failure modes, with examples per pitfall, lives in the
-`coding-agent-pitfalls` skill — consult it when reviewing code (yours or another agent's) for
-anti-patterns.
-
 ## No legacy or dead code
 
 - Treat changes as hard cutovers, not migrations, unless explicitly told otherwise. Call them
