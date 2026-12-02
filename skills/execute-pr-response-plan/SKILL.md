@@ -18,8 +18,6 @@ PR.** It runs the whole pipeline **autonomously**, including the irreversible ou
 **Honor the global rules throughout:**
 - No change-narration in code, comments, docs, or PR replies — describe the resulting state, not
   what changed or your process. (Commit messages describing the diff are fine.)
-- Commit messages end with the `Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>`
-  trailer.
 - Work on the PR's head branch; never commit on the default branch.
 
 ## Step 1 — Load the plan
@@ -97,15 +95,12 @@ is absent or unresponsive, note that and proceed.
 
 ## Step 6 — Commit & push
 
-Commit the work with a clear message describing the change, ending with the required
-`Co-Authored-By` trailer, then push to the PR head branch:
+Commit the work with a clear message describing the change, then push to the PR head branch:
 
 ```bash
 git add -A && git commit -m "<summary>
 
-<details>
-
-Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
+<details>"
 git push
 ```
 
