@@ -1,10 +1,10 @@
 ---
-name: code-review
+name: deep-review
 description: Multi-persona code review of a branch or PR. Resolves the changes (current branch's PR, or a given PR / branch), spawns a review-lead subagent that runs always-on plus diff-warranted reviewer personas in parallel, and writes a single markdown review report to the plugin's temp dir. Report-only — never edits, commits, pushes, or posts.
 argument-hint: "blank for current branch/PR, or a PR number / URL / branch"
 ---
 
-# Code review
+# Deep review
 
 Produce a thorough, multi-perspective code review of a set of changes and hand back a markdown report.
 You orchestrate only: resolve the scope, stage the diff, spawn **one `code-review-lead` subagent**, and
@@ -63,7 +63,7 @@ Resolve the absolute path of the findings contract — `references/findings-cont
 SKILL.md. If it isn't at a known fixed location, locate it at runtime:
 
 ```bash
-CONTRACT=$(find ~/.codex ~/.agents "$PWD" -path '*code-review/references/findings-contract.md' 2>/dev/null | head -1)
+CONTRACT=$(find ~/.codex ~/.agents "$PWD" -path '*deep-review/references/findings-contract.md' 2>/dev/null | head -1)
 ```
 
 Spawn a single **`code-review-lead`** subagent and pass it:

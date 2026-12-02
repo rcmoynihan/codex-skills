@@ -16,7 +16,7 @@ skills/
   <skill-name>/
     SKILL.md           # one skill per directory
     agents/openai.yaml # optional: present only for explicit-only skills (no implicit invocation)
-    references/        # optional supporting files (e.g. code-review/references/findings-contract.md)
+    references/        # optional supporting files (e.g. deep-review/references/findings-contract.md)
 agents/
   <agent>.toml         # custom subagents a skill spawns by name (installed to ~/.codex/agents/)
 reference/
@@ -59,14 +59,14 @@ language.
 | Skill | Invoke with | Use it for |
 |---|---|---|
 | `auto-resolve-pr-comments` | `$auto-resolve-pr-comments <PR>` | Planning, implementing, validating, pushing, and resolving PR review feedback end to end. |
-| `code-review` | `$code-review [PR/branch]` | Producing a local multi-persona code-review report without editing, posting, committing, or pushing. |
+| `deep-review` | `$deep-review [PR/branch]` | Producing a local multi-persona deep-review report without editing, posting, committing, or pushing. |
 | `execute-pr-response-plan` | `$execute-pr-response-plan [plan.md]` | Carrying out an existing PR response plan through implementation, validation, commit, push, CI, replies, and thread resolution. |
 | `handoff` | `$handoff <next session purpose>` | Writing a handoff document for another agent to continue the work. |
 | `hello-world` | `hello world` or `$hello-world` | Smoke-testing that the plugin is installed and skills can fire. |
 | `interrupt-resume` | `resume` or `$interrupt-resume` | Continuing an interrupted task from the existing context. |
 | `plan-pr-comment-responses` | `$plan-pr-comment-responses <PR/comments>` | Turning PR review comments into a comment-by-comment implementation plan and drafted replies. |
-| `post-review-comments` | `$post-review-comments [review.md]` | Posting findings from a completed `code-review` report onto the PR, preferring inline comments. |
-| `review-and-comment` | `$review-and-comment [PR/branch]` | Running `code-review` and `post-review-comments` as one hands-off PR review flow. |
+| `post-review-comments` | `$post-review-comments [review.md]` | Posting findings from a completed `deep-review` report onto the PR, preferring inline comments. |
+| `review-and-comment` | `$review-and-comment [PR/branch]` | Running `deep-review` and `post-review-comments` as one hands-off PR review flow. |
 
 Explicit-only skills: `auto-resolve-pr-comments`, `execute-pr-response-plan`, and `handoff`.
 
@@ -75,8 +75,8 @@ Explicit-only skills: `auto-resolve-pr-comments`, `execute-pr-response-plan`, an
 For PR feedback, use `$plan-pr-comment-responses` followed by `$execute-pr-response-plan`, or
 `$auto-resolve-pr-comments` for the hands-off version.
 
-`code-review` ships the `code-review-*` agents under `agents/`: the skill spawns `code-review-lead`,
-which spawns the reviewer-persona workers as its own children. Because `code-review` nests
+`deep-review` ships the `code-review-*` agents under `agents/`: the skill spawns `code-review-lead`,
+which spawns the reviewer-persona workers as its own children. Because `deep-review` nests
 skill → `code-review-lead` → reviewer workers, the suite needs `agents.max_depth >= 3` (see `config.example.toml`).
 
 ## Installing

@@ -85,7 +85,7 @@ these keys yourself:
   multi_agent = true
 
   [agents]
-  max_depth = 5      # >= 3 required (code-review nests skill -> code-review-lead -> reviewer workers)
+  max_depth = 5      # >= 3 required (deep-review nests skill -> code-review-lead -> reviewer workers)
   max_threads = 10
 
 WARN

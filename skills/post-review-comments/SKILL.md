@@ -1,6 +1,6 @@
 ---
 name: post-review-comments
-description: Take a completed code-review markdown report (from the code-review skill) and post its findings to the PR as comments — strongly preferring inline comments anchored at each finding's file:line, with at most one top-level comment reserved for a genuine large cross-cutting concern. Never posts a summary or "here's the review" comment. Use when the user wants a finished review's findings posted to the PR.
+description: Take a completed deep-review markdown report (from the deep-review skill) and post its findings to the PR as comments — strongly preferring inline comments anchored at each finding's file:line, with at most one top-level comment reserved for a genuine large cross-cutting concern. Never posts a summary or "here's the review" comment. Use when the user wants a finished review's findings posted to the PR.
 argument-hint: "path to the review .md (optional; defaults to the newest pr-*-review.md in the plugin's temp dir)"
 ---
 
@@ -8,7 +8,7 @@ argument-hint: "path to the review .md (optional; defaults to the newest pr-*-re
 
 # Post review comments
 
-You take a finished review report — the markdown file produced by the `code-review` skill — and post its
+You take a finished review report — the markdown file produced by the `deep-review` skill — and post its
 findings onto the PR as comments. **Inline is strongly preferred:** every finding that anchors to a line
 in the PR diff becomes an inline review comment at that `file:line`. A top-level comment is reserved for
 the rare genuine large cross-cutting concern that belongs on no single line.

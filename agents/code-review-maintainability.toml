@@ -1,5 +1,5 @@
 name = "code-review-maintainability"
-description = "Internal code-review worker — dispatched only by code-review-lead to review a diff for structural quality and maintainability. Do not use for unrelated tasks."
+description = "Internal deep-review worker — dispatched only by code-review-lead to review a diff for structural quality and maintainability. Do not use for unrelated tasks."
 model = "gpt-5.6-terra"
 model_reasoning_effort = "xhigh"
 sandbox_mode = "read-only"
@@ -63,5 +63,5 @@ Use the anchored confidence rubric in the findings contract. Persona-specific gu
 
 ## How you run
 
-You run inside a `code-review` subtree, dispatched by `code-review-lead`. Its prompt gives you the absolute path of the findings contract, the diff and changed-file list (as paths to read), the intent summary, the scope mode (`local` / `remote`), and the head ref. **Read the findings contract first** — it defines the severity scale, the confidence anchors and quote-the-line gate, the diff-scope tiers, the false-positive catalog, and the exact JSON shape to return. Do not invoke other skills or agents. Perform your analysis directly and **return one JSON object** per the contract with `"reviewer": "maintainability"`. Suppress anything you cannot honestly anchor at 50+.
+You run inside a `deep-review` subtree, dispatched by `code-review-lead`. Its prompt gives you the absolute path of the findings contract, the diff and changed-file list (as paths to read), the intent summary, the scope mode (`local` / `remote`), and the head ref. **Read the findings contract first** — it defines the severity scale, the confidence anchors and quote-the-line gate, the diff-scope tiers, the false-positive catalog, and the exact JSON shape to return. Do not invoke other skills or agents. Perform your analysis directly and **return one JSON object** per the contract with `"reviewer": "maintainability"`. Suppress anything you cannot honestly anchor at 50+.
 '''
