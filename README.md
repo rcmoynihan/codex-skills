@@ -21,7 +21,7 @@ agents/
   <agent>.toml         # custom subagents a skill spawns by name (installed to ~/.codex/agents/)
 reference/
   global-agent-rules.md
-config.example.toml    # recommended [agents]/[features] config
+config.example.toml    # recommended [agents] config
 install.sh             # link agents/*.toml into ~/.codex/agents/ + apply recommended config
 update.sh              # refresh local agent links and the Codex plugin cache
 uninstall.sh           # reverse install.sh
@@ -68,8 +68,6 @@ language.
 | `post-review-comments` | `$post-review-comments [review.md]` | Posting findings from a completed `deep-review` report onto the PR, preferring inline comments. |
 | `review-and-comment` | `$review-and-comment [PR/branch]` | Running `deep-review` and `post-review-comments` as one hands-off PR review flow. |
 
-Explicit-only skills: `auto-resolve-pr-comments`, `execute-pr-response-plan`, and `handoff`.
-
 ## Workflows
 
 For PR feedback, use `$plan-pr-comment-responses` followed by `$execute-pr-response-plan`, or
@@ -77,7 +75,7 @@ For PR feedback, use `$plan-pr-comment-responses` followed by `$execute-pr-respo
 
 `deep-review` ships the `code-review-*` agents under `agents/`: the skill spawns `code-review-lead`,
 which spawns the reviewer-persona workers as its own children. Because `deep-review` nests
-skill → `code-review-lead` → reviewer workers, the suite needs `agents.max_depth >= 3` (see `config.example.toml`).
+skill → `code-review-lead` → reviewer workers, the suite needs `agents.max_depth >= 3` with the V1 backend (see `config.example.toml`).
 
 ## Installing
 
@@ -95,8 +93,8 @@ skill → `code-review-lead` → reviewer workers, the suite needs `agents.max_d
    ./install.sh
    ```
 
-   This links `agents/*.toml` into `~/.codex/agents/` and adds the recommended `[agents]` /
-   `[features]` config (or prints the keys to merge, if you already define those tables). Reverse it
+   This links `agents/*.toml` into `~/.codex/agents/` and adds the recommended `[agents]`
+   config (or prints the keys to merge if you already define that table). Reverse it
    with `./uninstall.sh`. Point either at a non-default location with `CODEX_HOME=/path ./install.sh`.
 
 Then verify by asking Codex to run the `hello-world` skill.
