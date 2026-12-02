@@ -19,10 +19,8 @@ END="# <<< code-goblin-pro (managed) <<<"
 managed_config_body() {
   cat <<'CONFIG'
 # Recommended settings for the code-goblin-pro orchestration skills.
-[features]
-multi_agent = true
-
 [agents]
+enabled = true
 max_depth = 5
 max_threads = 10
 CONFIG
@@ -74,17 +72,14 @@ if grep -qF "$BEGIN" "$CONFIG"; then
   ' "$CONFIG" > "$tmp_config" && mv "$tmp_config" "$CONFIG"
   rm -f "$tmp_body"
   echo "Updated managed config block in $CONFIG."
-elif grep -Eq '^[[:space:]]*\[agents\]|^[[:space:]]*\[features\]' "$CONFIG"; then
+elif grep -Eq '^[[:space:]]*\[agents\]' "$CONFIG"; then
   cat <<'WARN'
 
-NOTE: your config.toml already defines [agents] and/or [features]. To avoid
-creating duplicate TOML tables, it was NOT modified automatically. Please add
-these keys yourself:
-
-  [features]
-  multi_agent = true
+Your config.toml already defines [agents]. Merge the following settings into
+that table:
 
   [agents]
+  enabled = true
   max_depth = 5      # >= 3 required (deep-review nests skill -> code-review-lead -> reviewer workers)
   max_threads = 10
 
