@@ -105,6 +105,13 @@ Choose one:
 
 If the reviewer asks a question, answer it and explain the implications.
 
+**After the Step 8 audit, revisit decisions.** Re-read every piece of evidence the audit cites before
+relying on it. A verified finding that an issue is invalid, or that its fix is not worth the complexity
+it adds, meets the evidence bar for **push back** or a smaller **alternate approach**. A verified finding
+that a pushed-back issue is real is evidence to reverse the pushback. Claims marked `unverified` or
+without evidence carry no weight. You have the final say; with no verified evidence, the default to
+implement stands.
+
 #### Be decisive — this is a requirement, not a style note
 
 You are the author's assistant, and the author wants comments *resolved*, not relayed onward. Two
@@ -172,22 +179,28 @@ them one comment, where an open question costs a round trip.
 The single exception is a fact only they hold, and even then the reply leads with your decision and the
 assumption behind it, so the thread is actionable if they never reply at all.
 
-### Step 8 — Adversarial review via Claude Code
+### Step 8 — Cross-model necessity audit
 
-Before finalizing, if the `claude` CLI is available, invoke it for an adversarial review of your
-response plan — especially every comment marked **push back** or **alternate approach**. Hand it
-the drafted plan (or its file path) and ask it to **steelman the reviewers' position**:
+Once Steps 4–7 are drafted, have a second model audit every comment, neutrally, for whether the
+issue is real, whether a fix is needed, and whether the complexity the fix adds is worth it.
 
-```bash
-claude -p "Steelman the reviewers' position against this PR response plan, especially every item marked push-back or alternate-approach: $(cat <path-to-plan>)" --allowedTools 'Read,Grep,Glob,Bash' --effort high
-```
+1. **Write the audit input** to `${TMPDIR:-/tmp}/code-goblin-pro/pr-<ref>-audit-input.md`: the PR
+   title, base and head refs, the full PR diff, and for every C# its location, the reviewer's comment
+   verbatim, and the fix under evaluation — the planned TODO steps for implement / alternate, or the
+   reviewer's literal ask for push back / defer / need info. **Leave out your decision, drafted reply,
+   and rationale**, so the auditor judges the issue rather than your position.
+2. **Run the audit.** Check `command -v claude`. If available, run the audit from the repo root with
+   read-only tools, so Claude can open the code it cites:
 
-Integrate any convincing points; where its argument is not convincing and your original response is
-better, keep yours. You have the final say.
+   ```bash
+   claude -p "You are a neutral auditor of PR review feedback. The input holds the PR diff and each review comment (C#) with the fix under evaluation. Favor neither the reviewer nor the author. For each C#, report: (1) Issue valid: valid / partly / invalid / can't tell. Can the problem actually occur? Trace the code path that triggers it, or show why none exists. (2) Fix needed in this PR: what concretely happens if it is left as is? (3) Complexity added: new code paths, branches, abstractions, config or dependencies, and the files and call sites the fix touches. (4) Worth it: yes / yes, but a simpler fix (describe it) / no / can't tell. Cite evidence for every claim: file:line, a diff hunk, or a quote from the comment. Mark any claim you cannot cite as unverified. Prefer can't tell to a guess." --tools Read,Grep,Glob --effort high < <audit-input>
+   ```
+
+3. **Revisit decisions** as Step 4 describes, then record each comment's `Audit:` line in section 3a.
 
 Run this pass before writing the final file (or update the file afterward) so the on-disk report
-reflects the reviewed plan. This check is best-effort and non-blocking: if `claude` is absent or
-unresponsive, note that in the report and proceed without the pass rather than failing.
+reflects the audited plan. If `claude` is unavailable, note in the report that the audit was
+skipped and proceed rather than failing.
 
 ### Step 9 — Final checklist
 
@@ -229,6 +242,7 @@ count of push-backs). The file is the deliverable; the chat gets the pointer and
 - Spirit:
 - Risk if ignored:
 - Decision: implement / alternate / push back / need info / defer
+- Audit: <issue verdict / worth-it verdict> — <one-line evidence> — <decision kept | changed from X>
 - Proposed PR reply:
 - Implementation notes:
 (repeat for every comment)
