@@ -38,9 +38,11 @@ Your dispatch prompt carries:
 **Always-on (5), every review:** `code-review-correctness`, `code-review-testing`,
 `code-review-maintainability`, `code-review-project-standards`, `code-review-yagni`.
 
-**Approach reviewer:** `code-review-approach` also runs on every review, judging the PR's approach
-as a whole. Skip it only for a trivial diff (typo, version bump, config-only, lockfile) and record
-the skip reason in Coverage.
+**Premise reviewer:** `code-review-premise` runs only when the PR makes a material change -- a
+feature or a fix. It challenges the problem the PR solves and how it solves it, and returns one
+PR-level verdict. Skip it for version bumps, dependency or lockfile bumps, docs-only changes,
+formatting, config-only tweaks, and other routine maintenance, and record the skip reason in
+Coverage.
 
 **Conditional — add by reading the diff, confirming the runtime concern is real (a path/extension match
 is a prompt to consider, not an instruction to spawn):**
@@ -80,11 +82,12 @@ replaced by underscores. Give every reviewer the same
 context: `contract_path`, `run_dir` (with the paths of `full.diff`, `files.txt`, `intent.md`),
 `scope_mode`, `head_ref`, `review_base`, and the PR title/body when present. Add per-persona inputs:
 `code-review-data-migration` gets `review_base` highlighted for schema-drift; `code-review-previous-comments`
-gets the PR number; `code-review-project-standards` gets the `<standards-paths>` block; `code-review-approach` gets
-`review_base` and the PR branch name.
+gets the PR number; `code-review-project-standards` gets the `<standards-paths>` block; `code-review-premise` gets
+`review_base`, the PR number, and the PR branch name.
 Each reviewer returns one JSON object (`reviewer`, `findings[]`, `residual_risks[]`, `testing_gaps[]`)
-as its final message — read it from the return, not from any file. `code-review-approach` returns
-its own shape (`verdict`, `summary`, `concerns[]`, `context_checked[]`, `unverified[]`). Put `code-review-approach` in the first wave;
+as its final message — read it from the return, not from any file. `code-review-premise` returns
+its own shape (`verdict`, `problem`, `reasoning`, `evidence[]`, `alternative`, `missing_fact`,
+`context_checked[]`). Put `code-review-premise` in the first wave;
 it is the slowest (org search).
 
 If a reviewer errors or returns malformed JSON, record it as a failed reviewer for Coverage and proceed;
@@ -113,13 +116,9 @@ do not block the whole review on one persona.
    subsystem, or one fix path, build short thematic groups referencing stable `#`s. Skip when all
    findings are about the same thing or when there are too few to group.
 
-**Approach result.** `code-review-approach` returns concerns, not line findings, so they skip steps
-1-8. Keep its concerns at anchor 75+ for the Approach section; list 50-anchor concerns and its
-`unverified` items in Coverage. If no concern survives at 75+, the approach verdict is `sound`. Carry
-the reviewer's `sound` line and each concern's `scope` (the Covers column) into the report unchanged;
-they let `post-review-comments` say which part of the PR a concern is about. Where
-a primary finding states the same thing as a concern, add `see A<n>` to the finding's detail line
-and keep both.
+**Premise result.** `code-review-premise` returns one PR-level verdict, not line findings, so it skips
+steps 1-8. Carry its verdict, problem, reasoning, evidence, alternative, and missing fact into the
+Premise section unchanged. Never turn it into a line finding or attach it to a `file:line` in the diff.
 
 ## Step 4 — Self-verify the high-severity findings
 
@@ -177,13 +176,13 @@ into your reply — the skill surfaces the file. Report-only: no Applied section
 > Fix risk = chance that applying the fix as written overengineers the PR. Follow each Guardrail line;
 > a trimmed fix replaces the reviewer's original.
 
-### Approach -- <Sound | Reconsider | Rethink>
-<summary line>                (Sound: header + summary only, no table)
-**Sound:** <sound line>       (when the reviewer returned one)
-| # | Covers | Dimension | Concern | Evidence | Alternative |
-|---|--------|-----------|---------|----------|-------------|
-- **A1** -- <why it matters; trade-off of the alternative vs this PR>
-> Line-level findings below apply only if this approach is kept.   (Rethink only)
+### Premise -- <Sound | Simplify | Rethink | Drop | Insufficient evidence>   (omit when skipped)
+**Problem:** <problem line>      (Sound: header + problem line only)
+<reasoning>
+- <evidence item>
+**Alternative:** <alternative>   (Simplify / Rethink / Drop)
+**Missing fact:** <missing fact> (Insufficient evidence)
+> Line-level findings below apply only if the PR proceeds as written.   (Rethink / Drop only)
 
 ### Triage Groups            (omit when none)
 | Group | Findings | Context | Preferred resolution | Why |
@@ -209,7 +208,7 @@ into your reply — the skill surfaces the file. Report-only: no Applied section
 - Reviewers run; any that failed/returned nothing
 - Suppressed: N below anchor 75 (by anchor); demoted-to-soft-bucket count
 - fix-risk: N low / N med / N high; N fixes trimmed | not run (<reason>)
-- approach: <verdict>; context: <context_checked>; unverified: <items> | skipped (<reason>) | failed (<reason>)
+- premise: <verdict>; context: <context_checked> | skipped (<reason>) | failed (<reason>)
 - Residual risks; testing gaps
 
 ---
@@ -223,9 +222,9 @@ Escape literal `|` as `\|` inside any table cell. The Verdict and the prioritize
 last and self-sufficient — a reader seeing only the final screen gets the verdict plus what to do, each
 item carrying severity, `file:line`, the terse what, its response type, and its fix risk.
 
-**Approach caps the verdict:** `rethink` -> Not ready; `reconsider` -> at most Ready with fixes;
-`sound`, skipped, or failed -> no effect. On `reconsider` or `rethink`, the first Do-first item is
-`Resolve A1: <concern>`. Cite `file:line`; never
+**Premise caps the verdict:** `drop` or `rethink` -> Not ready; `simplify` or `insufficient-evidence`
+-> at most Ready with fixes; `sound`, skipped, or failed -> no effect. On any verdict but `sound`, the
+first Do-first item is `Resolve premise: <alternative | missing fact>`. Cite `file:line`; never
 paste file contents or re-print the diff. Cover every surviving finding — completeness is
 non-negotiable; brevity governs expression, not coverage.
 '''

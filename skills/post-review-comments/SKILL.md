@@ -30,8 +30,8 @@ ls -t "${TMPDIR:-/tmp}"/code-goblin-pro/pr-*-review.md 2>/dev/null | head -1
 Read it and extract, for every finding in the severity tables (P0–P3): its stable `#`, **file**,
 **line**, **severity**, **reviewer(s)**, **confidence**, the one-line issue, and the keyed detail line
 (`- **#N** — …`) carrying the why-it-matters and the suggested fix. Also note any **Triage Groups** and
-the **Pre-existing** section, and the **Approach** section: its verdict, its **Sound:** line, and each
-concern's (`A1`, …) Covers scope, evidence, alternative, and trade-off. If no report file is found, stop and ask for the path.
+the **Pre-existing** section, and the **Premise** section (when present): its verdict, problem line,
+reasoning, evidence, and alternative or missing fact. If no report file is found, stop and ask for the path.
 
 ## Step 2 — Resolve the PR and its diff
 
@@ -56,16 +56,14 @@ Step 4a — never retype a line from memory.
 
 - **Inline** (the default) — the finding's `file:line` is a commentable line in the diff. Post it as an
   inline review comment.
-- **Approach** — when the Approach verdict is Reconsider or Rethink, place each concern by its evidence.
-  A concern whose evidence and alternative center on one commentable diff line (one dependency pin, one
-  config value, one call) goes **inline** at that line, like any other finding. Only a concern that spans
-  several files or has no single line to anchor to takes the top-level comment, ahead of any Triage
-  Group. A Sound verdict posts nothing.
+- **Premise** — a PR-level verdict about whether the change should exist in this form. It is never
+  posted inline. When the verdict is Simplify, Rethink, Drop, or Insufficient evidence, it takes the
+  top-level comment, ahead of any Triage Group. Sound, or no Premise section (skipped), posts nothing.
 - **No restating** — before posting anything top-level, drop every point an inline comment already
   makes. A top-level concern that only restates or summarizes inline comments is not posted.
-- **Cross-cutting** — the finding (or a Triage Group) is not tied to one line: it spans many files or is
-  about the change's overall shape/approach. These are the *only* candidates for a top-level comment, and
-  only when genuinely large/cross-cutting.
+- **Cross-cutting** — the finding (or a Triage Group) is not tied to one line: it spans many files.
+  Besides a Premise verdict, these are the *only* candidates for a top-level comment, and only when
+  genuinely large/cross-cutting.
 - **Pre-existing** — do **not** post. These are informational and belong on someone else's earlier work,
   not this PR's threads.
 - **Out-of-diff but line-specific** — a line-specific finding whose line isn't in the diff (secondary/
@@ -104,8 +102,7 @@ review submits cleanly; if a comment is still rejected, drop it and report it ra
 batch.
 
 Each inline comment body is just the finding — concise, professional, present-tense, no change
-narration. An Approach concern posted inline uses the same shape, headed `**Approach · <scope>** — <concern>`,
-with its alternative as the suggested fix and its trade-off in the why-it-matters text:
+narration:
 
 ```
 **P1 · correctness** — <short issue>
@@ -155,27 +152,18 @@ replaced line's text itself contains a triple backtick, fence the block with lon
 a Triage Group spanning the whole change, "this duplicates an existing subsystem") that no inline comment
 can carry, post exactly one top-level comment for it via `gh pr comment <ref> --body '…'`. It states only
 the concerns that have no line to anchor to — never a summary of the review, and never a point an inline
-comment already makes. If every concern was posted inline, post nothing top-level.
+comment already makes.
 
-For Approach concerns, never headline the comment with a bare verdict: `**Approach: Reconsider**` reads
-as "reconsider this whole PR" when the concern covers one part of it. Tie the word to the part:
+A Premise verdict covers the whole PR, so it headlines the comment:
 
-- **Reconsider** — open with what holds up, then title each concern by its scope:
+```
+**Premise: <Simplify | Rethink | Drop | Insufficient evidence>** — <the problem and why this verdict, 1–2 sentences>
+- *Evidence:* …
+- *Alternative:* …        (Simplify / Rethink / Drop)
+- *Missing fact:* …       (Insufficient evidence)
+```
 
-  ```
-  **Approach** — <Sound line, e.g. "the core design is sound: leased Postgres permits, API as sole writer">.
-
-  **Worth reconsidering — A1: <scope>.** <the concern in one or two sentences>
-  - *Evidence:* …
-  - *Alternative:* …
-  - *Trade-off:* …
-  ```
-
-  If the report has no Sound line or Covers scope (an older report), derive the scope from the concern's
-  title and write the opening from the Approach summary; still never post the bare verdict headline.
-- **Rethink** — the concern does cover the whole change, so a whole-PR headline is accurate: open with
-  `**Approach: Rethink** — <one line on why merging as-is is the wrong move>`, then each concern in `A1`
-  order, titled by its scope, with its evidence, alternative, and trade-off.
+If a cross-cutting Triage Group also qualifies, add it below the premise in the same comment.
 
 ## Step 5 — Report back
 
@@ -183,7 +171,7 @@ Return a concise summary to the user (not to the PR):
 - How many inline comments were posted, and on which files.
 - Which inline comments carry an applyable suggestion block versus prose-only, and — when a replacement
   suggestion was downgraded to prose by the Step 4a validation gate — why.
-- Whether a top-level cross-cutting comment was posted (and why — an Approach concern or a Triage
+- Whether a top-level cross-cutting comment was posted (and why — a Premise verdict or a Triage
   Group), or none.
 - Any findings not posted (outside the diff, or pre-existing), so nothing is silently dropped.
 - The PR URL.

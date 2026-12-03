@@ -74,7 +74,7 @@ Spawn a single **`code-review-lead`** subagent and pass it:
 - the PR number/title/body and whether it has prior review comments (empty for a bare branch)
 - `output_path` = `${TMPDIR:-/tmp}/code-goblin-pro/pr-<ref>-review.md`
 
-The lead selects the panel, dispatches the reviewers in parallel (including an approach review of the
+The lead selects the panel, dispatches the reviewers in parallel (including, on material changes, a premise review of the
 PR as a whole), merges/dedups/gates their findings,
 self-verifies the P0/P1 findings, runs a fix-risk pass that rates each suggested fix for
 overengineering risk (trimming fixes that overreach), writes the report to `output_path`, and returns
