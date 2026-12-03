@@ -22,8 +22,8 @@ agents/
 reference/
   global-agent-rules.md
 config.example.toml    # recommended [agents] config
-install.sh             # link agents/*.toml into ~/.codex/agents/ + apply recommended config
-update.sh              # refresh local agent links and the Codex plugin cache
+install.sh             # copy agents/*.toml into ~/.codex/agents/ + apply recommended config
+update.sh              # refresh local agent copies and the Codex plugin cache
 uninstall.sh           # reverse install.sh
 ```
 
@@ -35,7 +35,8 @@ marketplace file.
 
 A Codex plugin can bundle **skills** but not **subagents**. Skills come in through the plugin;
 the 16 worker subagents are TOML files that Codex loads from `~/.codex/agents/` (global) or a
-project's `.codex/agents/` (project-scoped). `install.sh` links them into the global directory.
+project's `.codex/agents/` (project-scoped). `install.sh` copies them into the global directory;
+Codex does not load agent files that are symlinks.
 
 ## Where skills write artifacts
 
@@ -93,7 +94,7 @@ skill → `code-review-lead` → reviewer workers, the suite needs `agents.max_d
    ./install.sh
    ```
 
-   This links `agents/*.toml` into `~/.codex/agents/` and adds the recommended `[agents]`
+   This copies `agents/*.toml` into `~/.codex/agents/` and adds the recommended `[agents]`
    config (or prints the keys to merge if you already define that table). Reverse it
    with `./uninstall.sh`. Point either at a non-default location with `CODEX_HOME=/path ./install.sh`.
 
@@ -107,7 +108,7 @@ From a clone of this repo:
 ./update.sh
 ```
 
-`update.sh` syncs the global subagent links, registers this checkout as the local marketplace when
+`update.sh` syncs the global subagent copies, registers this checkout as the local marketplace when
 needed, writes a Codex cachebuster suffix into `.codex-plugin/plugin.json`, and reinstalls the
 plugin with `codex plugin add <plugin>@<marketplace>`. Start a new Codex thread after the command
 finishes so the refreshed skills and plugin metadata are loaded.
@@ -122,8 +123,8 @@ For narrower updates:
 ./update.sh --plugin-only
 ```
 
-The agent sync prunes stale symlinks that point into this checkout and links every current
-`agents/*.toml` file into `~/.codex/agents/`. Plugin refreshes use the marketplace name from
+The agent sync copies every current `agents/*.toml` file into `~/.codex/agents/` and removes agent
+files it installed earlier that no longer exist in this checkout. Re-run it after editing an agent. Plugin refreshes use the marketplace name from
 `.agents/plugins/marketplace.json` and the plugin name from `.codex-plugin/plugin.json`.
 
 A Git-backed marketplace install uses Codex's marketplace refresh before reinstalling the plugin:
@@ -175,4 +176,4 @@ The agent's full instructions.
 
 Leave `model` out so the agent runs on the session's default model.
 
-Run `./update.sh --agents-only` to link it into `~/.codex/agents/`.
+Run `./update.sh --agents-only` to copy it into `~/.codex/agents/`.

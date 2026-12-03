@@ -2,7 +2,7 @@
 # Install the code-goblin-pro Codex subagents and recommended config.
 #
 # Codex plugins can bundle skills but not subagents, so the 16 worker agents in
-# ./agents/*.toml are symlinked into your Codex agents directory here. The skills
+# ./agents/*.toml are copied into your Codex agents directory here. The skills
 # themselves install via the plugin (see README).
 #
 # Override the target with CODEX_HOME (defaults to ~/.codex).
@@ -29,27 +29,37 @@ CONFIG
 echo "Installing code-goblin-pro agents into: $AGENTS_DST"
 mkdir -p "$AGENTS_DST"
 
+# Codex does not load agent files that are symlinks, so agents are copied. A manifest records which
+# files this script installed, so agents removed from the repo are pruned on the next run.
+MANIFEST="$AGENTS_DST/.code-goblin-pro-agents"
+
 pruned=0
-for link in "$AGENTS_DST"/*.toml; do
-  [ -L "$link" ] || continue
-  target="$(readlink "$link")"
-  case "$target" in
-    "$AGENTS_SRC"/*)
-      [ -e "$target" ] && continue
-      rm -f "$link"
-      pruned=$((pruned + 1))
-      ;;
+for f in "$AGENTS_DST"/*.toml; do
+  [ -L "$f" ] || continue
+  case "$(readlink "$f")" in
+    "$AGENTS_SRC"/*) rm -f "$f"; pruned=$((pruned + 1)) ;;
   esac
 done
+if [ -f "$MANIFEST" ]; then
+  while IFS= read -r name; do
+    [ -n "$name" ] && [ ! -e "$AGENTS_SRC/$name" ] && [ -f "$AGENTS_DST/$name" ] || continue
+    rm -f "$AGENTS_DST/$name"
+    pruned=$((pruned + 1))
+  done < "$MANIFEST"
+fi
 
 count=0
+: > "$MANIFEST"
 for f in "$AGENTS_SRC"/*.toml; do
   [ -e "$f" ] || continue
-  ln -sf "$f" "$AGENTS_DST/$(basename "$f")"
+  name="$(basename "$f")"
+  rm -f "$AGENTS_DST/$name"
+  cp "$f" "$AGENTS_DST/$name"
+  echo "$name" >> "$MANIFEST"
   count=$((count + 1))
 done
-echo "Removed $pruned stale agent link(s)."
-echo "Linked $count agent file(s)."
+echo "Removed $pruned stale agent file(s)."
+echo "Installed $count agent file(s)."
 
 mkdir -p "$CODEX_HOME"
 touch "$CONFIG"

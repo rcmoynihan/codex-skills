@@ -12,20 +12,25 @@ BEGIN="# >>> code-goblin-pro (managed) >>>"
 END="# <<< code-goblin-pro (managed) <<<"
 
 echo "Removing code-goblin-pro agents from: $AGENTS_DST"
+MANIFEST="$AGENTS_DST/.code-goblin-pro-agents"
 removed=0
 if [ -d "$AGENTS_DST" ]; then
-  for link in "$AGENTS_DST"/*.toml; do
-    [ -L "$link" ] || continue
-    target="$(readlink "$link")"
-    case "$target" in
-      "$AGENTS_SRC"/*)
-        rm -f "$link"
-        removed=$((removed + 1))
-        ;;
+  for f in "$AGENTS_DST"/*.toml; do
+    [ -L "$f" ] || continue
+    case "$(readlink "$f")" in
+      "$AGENTS_SRC"/*) rm -f "$f"; removed=$((removed + 1)) ;;
     esac
   done
+  if [ -f "$MANIFEST" ]; then
+    while IFS= read -r name; do
+      [ -n "$name" ] && [ -f "$AGENTS_DST/$name" ] || continue
+      rm -f "$AGENTS_DST/$name"
+      removed=$((removed + 1))
+    done < "$MANIFEST"
+    rm -f "$MANIFEST"
+  fi
 fi
-echo "Removed $removed agent link(s)."
+echo "Removed $removed agent file(s)."
 
 if [ -f "$CONFIG" ] && grep -qF "$BEGIN" "$CONFIG"; then
   cp "$CONFIG" "$CONFIG.bak.$(date +%s)" 2>/dev/null || true

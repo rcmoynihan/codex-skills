@@ -12,7 +12,7 @@ Usage: ./update.sh [--agents-only | --plugin-only]
 Refresh the local Codex install from this checkout.
 
 Options:
-  --agents-only   Sync ~/.codex/agents links only.
+  --agents-only   Sync ~/.codex/agents copies only.
   --plugin-only   Refresh the Codex plugin cache only.
   -h, --help      Show this help.
 USAGE
