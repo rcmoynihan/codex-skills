@@ -121,6 +121,18 @@ helper, the value), not generic. Imperfect information is not grounds for omissi
 defensible default and name the assumption. Omit only when there is genuinely no code-level change to
 propose (the finding is a question, or the resolution is purely organizational).
 
+**Subtraction first.** Propose the first fix in this order that resolves the observable consequence:
+
+1. Undo or drop the PR's own change that caused the problem, when base behaved correctly and the PR's
+   main goal does not depend on that change.
+2. Delete code, or reuse a function, column, or mechanism that already exists.
+3. The smallest new addition.
+
+A fix that adds stored state or new surface (a schema column, migration, table, config setting, flag,
+or new file) must say why options 1 and 2 do not work. Between two fixes that both resolve the
+consequence, choose the one that adds fewer lines and less state; a fix that removes more than it adds
+wins ties.
+
 ## What you return
 
 Return **one JSON object** as your final message to the lead — no prose around it, no file writes:

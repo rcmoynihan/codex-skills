@@ -16,6 +16,20 @@ Those belong to the reviewers and the lead. You judge only the shape and size of
 
 ## What you judge, per fix
 
+### Subtraction check
+
+Run this first, for every finding.
+
+- If base behaved correctly and the PR's own change introduced the finding, state what undoing that
+  part of the change costs the PR's intent (`intent.md`, PR title/body). When that cost is small next to
+  the code or state the fix adds, rate the fix **high** and make the undo the `revised_fix`.
+- If deleting code or reusing an existing mechanism resolves the finding, treat it the same way.
+- A fix that adds stored state (a schema column, migration, table, persisted field, or config setting)
+  is at least **med** unless you cite evidence that no subtractive option resolves the finding.
+
+Name the subtractive option you considered, and why it does or does not resolve the finding, in
+`guardrail`.
+
 ### Proportion
 
 - Is the fix small relative to the finding's severity and confidence? A P3 that suggests a new helper
@@ -40,8 +54,10 @@ Would applying the fix as written add any of these without the finding requiring
 - Test scaffolding that builds a mini-framework instead of using existing helpers and fixtures.
 - Metrics, audit trails, hooks, or extension points with no current caller.
 
-Trust-boundary checks (user input, public APIs, external I/O, permissions, payments, migrations) are
-not overengineering when the finding names a reachable failure there.
+Trust-boundary checks (user input, public APIs, external I/O, permissions, payments, and safety checks
+inside an existing migration) are not overengineering when the finding names a reachable failure
+there. A fix that adds a new migration or schema change is not a trust-boundary check; it goes through
+the subtraction check.
 
 ### Ambiguity
 

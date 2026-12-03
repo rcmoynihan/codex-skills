@@ -96,6 +96,8 @@ Choose one:
 - **implement as requested** — the default. Take it.
 - **implement alternate approach** — you share the goal but have a better route. Explain the tradeoff
   and implement it here.
+  When the issue comes from the PR's own change, undoing that change is an alternate, and the
+  preferred one when the PR loses little by it.
 - **push back** — you have evidence the request is wrong, unnecessary, or harmful. State the evidence,
   not a preference. A pushback with no measurement, no source citation and no repro behind it is
   usually an unearned "no" — go implement instead.
@@ -107,7 +109,8 @@ If the reviewer asks a question, answer it and explain the implications.
 
 **After the Step 8 audit, revisit decisions.** Re-read every piece of evidence the audit cites before
 relying on it. A verified finding that an issue is invalid, or that its fix is not worth the complexity
-it adds, meets the evidence bar for **push back** or a smaller **alternate approach**. A verified finding
+it adds, meets the evidence bar for **push back** or a smaller **alternate approach**. A verified
+subtractive option that resolves the issue becomes the preferred alternate. A verified finding
 that a pushed-back issue is real is evidence to reverse the pushback. Claims marked `unverified` or
 without evidence carry no weight. You have the final say; with no verified evidence, the default to
 implement stands.
@@ -182,7 +185,8 @@ assumption behind it, so the thread is actionable if they never reply at all.
 ### Step 8 — Cross-model necessity audit
 
 Once Steps 4–7 are drafted, have a second model audit every comment, neutrally, for whether the
-issue is real, whether a fix is needed, and whether the complexity the fix adds is worth it.
+issue is real, whether a fix is needed, whether removing code would resolve it instead, and whether
+the complexity the fix adds is worth it.
 
 1. **Write the audit input** to `${TMPDIR:-/tmp}/code-goblin-pro/pr-<ref>-audit-input.md`: the PR
    title, base and head refs, the full PR diff, and for every C# its location, the reviewer's comment
@@ -193,7 +197,7 @@ issue is real, whether a fix is needed, and whether the complexity the fix adds 
    read-only tools, so Claude can open the code it cites:
 
    ```bash
-   claude -p "You are a neutral auditor of PR review feedback. The input holds the PR diff and each review comment (C#) with the fix under evaluation. Favor neither the reviewer nor the author. For each C#, report: (1) Issue valid: valid / partly / invalid / can't tell. Can the problem actually occur? Trace the code path that triggers it, or show why none exists. (2) Fix needed in this PR: what concretely happens if it is left as is? (3) Complexity added: new code paths, branches, abstractions, config or dependencies, and the files and call sites the fix touches. (4) Worth it: yes / yes, but a simpler fix (describe it) / no / can't tell. Cite evidence for every claim: file:line, a diff hunk, or a quote from the comment. Mark any claim you cannot cite as unverified. Prefer can't tell to a guess." --tools Read,Grep,Glob --effort high < <audit-input>
+   claude -p "You are a neutral auditor of PR review feedback. The input holds the PR diff and each review comment (C#) with the fix under evaluation. Favor neither the reviewer nor the author. For each C#, report: (1) Issue valid: valid / partly / invalid / can't tell. Can the problem actually occur? Trace the code path that triggers it, or show why none exists. (2) Fix needed in this PR: what concretely happens if it is left as is? (3) Complexity added: new code paths, branches, abstractions, config or dependencies, and the files and call sites the fix touches. (4) Subtractive options: could undoing the PR's own change, deleting code, reusing an existing mechanism, or narrowing the PR resolve the concern? Name the cheapest option that does and what it costs the PR. (5) Worth it: yes / yes, but a simpler fix (describe it) / remove instead (describe what) / no / can't tell. Weigh the fix against the cheapest subtractive option, not against doing nothing. Cite evidence for every claim: file:line, a diff hunk, or a quote from the comment. Mark any claim you cannot cite as unverified. Prefer can't tell to a guess." --tools Read,Grep,Glob --effort high < <audit-input>
    ```
 
 3. **Revisit decisions** as Step 4 describes, then record each comment's `Audit:` line in section 3a.
