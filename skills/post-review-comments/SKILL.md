@@ -56,9 +56,13 @@ Step 4a — never retype a line from memory.
 
 - **Inline** (the default) — the finding's `file:line` is a commentable line in the diff. Post it as an
   inline review comment.
-- **Approach** — when the Approach verdict is Reconsider or Rethink, its concerns are the
-  cross-cutting concern: they take the single top-level comment ahead of any Triage Group. A Sound
-  verdict posts nothing.
+- **Approach** — when the Approach verdict is Reconsider or Rethink, place each concern by its evidence.
+  A concern whose evidence and alternative center on one commentable diff line (one dependency pin, one
+  config value, one call) goes **inline** at that line, like any other finding. Only a concern that spans
+  several files or has no single line to anchor to takes the top-level comment, ahead of any Triage
+  Group. A Sound verdict posts nothing.
+- **No restating** — before posting anything top-level, drop every point an inline comment already
+  makes. A top-level concern that only restates or summarizes inline comments is not posted.
 - **Cross-cutting** — the finding (or a Triage Group) is not tied to one line: it spans many files or is
   about the change's overall shape/approach. These are the *only* candidates for a top-level comment, and
   only when genuinely large/cross-cutting.
@@ -100,7 +104,8 @@ review submits cleanly; if a comment is still rejected, drop it and report it ra
 batch.
 
 Each inline comment body is just the finding — concise, professional, present-tense, no change
-narration:
+narration. An Approach concern posted inline uses the same shape, headed `**Approach · <scope>** — <concern>`,
+with its alternative as the suggested fix and its trade-off in the why-it-matters text:
 
 ```
 **P1 · correctness** — <short issue>
@@ -147,9 +152,10 @@ replaced line's text itself contains a triple backtick, fence the block with lon
 (`` ````suggestion ``).
 
 **Top-level — only if warranted.** If, and only if, there is a genuine large cross-cutting concern (e.g.
-a Triage Group spanning the whole change, "this duplicates an existing subsystem"), post exactly one
-top-level comment for it via `gh pr comment <ref> --body '…'`. It states the concern — it is not a
-summary of the review. If there is no such concern, post nothing top-level.
+a Triage Group spanning the whole change, "this duplicates an existing subsystem") that no inline comment
+can carry, post exactly one top-level comment for it via `gh pr comment <ref> --body '…'`. It states only
+the concerns that have no line to anchor to — never a summary of the review, and never a point an inline
+comment already makes. If every concern was posted inline, post nothing top-level.
 
 For Approach concerns, never headline the comment with a bare verdict: `**Approach: Reconsider**` reads
 as "reconsider this whole PR" when the concern covers one part of it. Tie the word to the part:
@@ -186,8 +192,9 @@ Return a concise summary to the user (not to the PR):
 
 - Inline by default; a finding with a commentable `file:line` is always posted inline, never folded into
   a top-level comment.
-- At most one top-level comment, and only for a real large cross-cutting concern. Never a summary,
-  verdict, or "here's what I found" comment.
+- At most one top-level comment, and only for a real large cross-cutting concern that has no line to
+  anchor to. Never a summary, verdict, or "here's what I found" comment, and never a repeat of an inline
+  comment.
 - A suggestion block is posted only when it faithfully replaces in-diff line(s), built verbatim from the
   Step 2 map; anything that can't be reproduced exactly falls back to a prose `Suggested fix:` comment.
 - Never post pre-existing findings.
