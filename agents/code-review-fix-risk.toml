@@ -1,6 +1,5 @@
 name = "code-review-fix-risk"
 description = "Internal deep-review worker — dispatched only by code-review-lead after the report is drafted, to rate each finding's suggested fix for the risk that applying it overengineers the PR, and to trim fixes that overreach. Do not use for unrelated tasks."
-model = "gpt-5.6-terra"
 model_reasoning_effort = "xhigh"
 sandbox_mode = "read-only"
 developer_instructions = '''

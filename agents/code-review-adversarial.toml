@@ -1,6 +1,5 @@
 name = "code-review-adversarial"
 description = "Internal deep-review worker — dispatched only by code-review-lead on larger or high-risk diffs (auth, payments, data mutations, external APIs) to construct concrete failure scenarios. Do not use for unrelated tasks."
-model = "gpt-5.6-terra"
 model_reasoning_effort = "xhigh"
 sandbox_mode = "read-only"
 developer_instructions = '''

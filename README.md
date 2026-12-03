@@ -165,7 +165,6 @@ Create `agents/<agent-name>.toml`:
 ```toml
 name = "my-agent"
 description = "When Codex should spawn this agent."
-model = "gpt-5.5"                 # required — Codex must resolve a child model to spawn the agent
 model_reasoning_effort = "high"   # optional
 sandbox_mode = "read-only"        # optional; omit for default workspace write access
 
@@ -174,7 +173,6 @@ The agent's full instructions.
 '''
 ```
 
-`model` is not optional in practice: spawning a named subagent that omits it fails with
-`spawn_agent could not resolve the child model` under ChatGPT auth, so every shipped agent sets it.
+Leave `model` out so the agent runs on the session's default model.
 
 Run `./update.sh --agents-only` to link it into `~/.codex/agents/`.
